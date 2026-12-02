@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>打印预览 · webprint-clone</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:0;background:#374151;color:#fff}
+  .bar{position:sticky;top:0;background:#111827;padding:12px 20px;display:flex;gap:12px;align-items:center;z-index:2}
+  .bar h1{font-size:15px;margin:0 12px 0 0}
+  button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-size:13px}
+  button.gray{background:#4b5563}
+  #stage{padding:20px;display:flex;justify-content:center}
+  iframe{width:794px;height:1123px;background:#fff;border:0;box-shadow:0 4px 20px rgba(0,0,0,.4);transform-origin:top center}
+  #msg{font-size:13px;color:#a7f3d0}
+</style>
+</head>
+<body>
+<div class="bar">
+  <h1>打印预览</h1>
+  <button id="print">静默打印</button>
+  <button class="gray" onclick="window.close()">关闭</button>
+  <span id="msg"></span>
+</div>
+<div id="stage"><iframe id="frame" title="preview"></iframe></div>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+$('frame').src = '/preview/' + encodeURIComponent(id) + '.html';
+function $(s){return document.getElementById(s)}
+$('print').onclick = async () => {
+  const e = await fetch('/api/jobs/' + encodeURIComponent(id)).then(r => r.json());
+  if (!e.ok) return $('msg').textContent = '任务不存在';
+  const r = await fetch('/api/print', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(e.job),
+  }).then(r => r.json());
+  $('msg').textContent = r.ok ? '已提交：' + r.message : '失败：' + r.message;
+};
+</script>
+</body>
+</html>

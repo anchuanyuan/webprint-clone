@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>基础演示 · webprint-clone</title>
+<script src="/CLodopFuncs.js"></script>
+<style>
+ body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:900px;margin:30px auto;padding:0 20px;color:#1f2937}
+ button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:9px 15px;cursor:pointer;margin-right:8px}
+ button.g{background:#6b7280}
+ table{border-collapse:collapse;width:420px;margin:14px 0}
+ td,th{border:1px solid #9ca3af;padding:8px 10px;text-align:left;font-size:14px}
+ pre{background:#f3f4f6;padding:14px;border-radius:8px;font-size:12px;overflow:auto}
+ #msg{color:#059669;font-size:13px}
+</style>
+</head>
+<body>
+<h2>演示：把页面中的表格静默打印出来</h2>
+<div id="form1">
+  <h3>销售单</h3>
+  <table>
+    <tr><th>品名</th><th>数量</th><th>金额</th></tr>
+    <tr><td>复印纸 A4</td><td>2 箱</td><td>￥240.00</td></tr>
+    <tr><td>碳粉盒</td><td>1 个</td><td>￥380.00</td></tr>
+    <tr><td>装订夹</td><td>5 盒</td><td>￥75.00</td></tr>
+  </table>
+</div>
+<p>
+  <button onclick="doPreview()">打印预览</button>
+  <button onclick="doPrint()">直接静默打印</button>
+  <button class="g" onclick="doPrintA()">选择打印机打印</button>
+  <span id="msg"></span>
+</p>
+<pre>
+var LODOP = getLodop();
+LODOP.PRINT_INIT("销售单");
+LODOP.ADD_PRINT_TEXT(40, 50, 300, 30, "销售单");
+LODOP.ADD_PRINT_HTM(90, 50, 420, 300, document.getElementById("form1").innerHTML);
+LODOP.PRINT();   // 静默打印，不弹浏览器打印框
+</pre>
+<script>
+function build() {
+  var L = getLodop();
+  L.PRINT_INIT('销售单 · webprint-clone 演示');
+  L.SET_PRINT_PAGESIZE(2, 0, 0, 'A4');
+  L.SET_PRINT_STYLE('FontSize', 16);
+  L.SET_PRINT_STYLE('Bold', 1);
+  L.ADD_PRINT_TEXT(40, 50, 400, 40, '销售单（静默打印演示）');
+  L.SET_PRINT_STYLEA(1, 'FontSize', 18);
+  var tableCss = '<style>table{border-collapse:collapse;width:100%;font-size:12px}' +
+    'th,td{border:1px solid #333;padding:8px 10px;text-align:left}h3{margin:0 0 6px}</style>';
+  L.ADD_PRINT_HTM(100, 50, 460, 320, tableCss + document.getElementById('form1').innerHTML);
+  L.ADD_PRINT_TEXT(440, 50, 460, 26, '打印时间：' + new Date().toLocaleString('zh-CN'));
+  return L;
+}
+function doPreview() { build().PREVIEW(); }
+function doPrint() {
+  document.getElementById('msg').textContent = '提交中…';
+  build().PRINT(function (ok, d) {
+    document.getElementById('msg').textContent = ok ? '已提交：' + d.message : '失败：' + d.message;
+  });
+}
+function doPrintA() { build().PRINTA(); }
+</script>
+</body>
+</html>

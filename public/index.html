@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>webprint-clone · 网页静默打印服务</title>
+<script src="/CLodopFuncs.js"></script>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:0;background:#f5f7fa;color:#1f2937}
+  header{background:#111827;color:#fff;padding:22px 32px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:6px 0 0;color:#9ca3af;font-size:13px}
+  main{max-width:960px;margin:24px auto;padding:0 20px}
+  .card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:20px;margin-bottom:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card h2{margin:0 0 14px;font-size:16px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  label{font-size:13px;color:#4b5563;min-width:88px}
+  select,input[type=number]{padding:7px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;min-width:220px}
+  button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:9px 16px;font-size:13px;cursor:pointer}
+  button.secondary{background:#e5e7eb;color:#111827}
+  button:hover{opacity:.9}
+  code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px}
+  .status{font-size:13px;line-height:1.9;color:#374151}
+  .ok{color:#059669}.bad{color:#dc2626}
+  .links a{display:inline-block;margin:6px 14px 6px 0;color:#2563eb;text-decoration:none;font-size:14px}
+  .links a:hover{text-decoration:underline}
+  #msg{margin-top:10px;font-size:13px;color:#059669;min-height:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>webprint-clone · 网页静默打印</h1>
+  <p>C-Lodop 风格本地打印服务 · getLodop() → PRINT_INIT → ADD_PRINT_* → PRINT()</p>
+</header>
+<main>
+  <div class="card">
+    <h2>服务状态</h2>
+    <div class="status" id="status">加载中…</div>
+  </div>
+
+  <div class="card">
+    <h2>打印配置</h2>
+    <div class="row"><label>默认打印机</label><select id="printer"></select></div>
+    <div class="row"><label>渲染倍率</label><input type="number" id="scale" min="1" max="4" step="1" /></div>
+    <div class="row"><label>试运行模式</label><input type="checkbox" id="dryRun" /> <span style="font-size:12px;color:#6b7280">只生成页面图片到 output/，不真正进纸</span></div>
+    <div class="row"><button id="save">保存配置</button><button class="secondary" id="refresh">刷新打印机</button></div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>快速测试</h2>
+    <div class="row"><button id="test">静默打印一页测试页</button></div>
+  </div>
+
+  <div class="card links">
+    <h2>演示页面</h2>
+    <a href="/demo/index.html">演示首页</a>
+    <a href="/demo/basic.html">基础：页面内容 / 表格</a>
+    <a href="/demo/receipt.html">小票：80mm POS</a>
+    <a href="/demo/invoice.html">A4：单据套打</a>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let printers = [];
+function msg(s, bad) { $('msg').textContent = s; $('msg').style.color = bad ? '#dc2626' : '#059669'; }
+
+async function load() {
+  const st = await fetch('/api/status').then(r => r.json());
+  const cf = await fetch('/api/config').then(r => r.json());
+  printers = (await fetch('/api/printers').then(r => r.json())).printers || [];
+  $('status').innerHTML =
+    `版本：<b>${st.version}</b><br>` +
+    `渲染引擎：<code>${st.chromePath || '未找到'}</code> <span class="${st.chromePath ? 'ok' : 'bad'}">${st.chromePath ? '可用' : '不可用'}</span><br>` +
+    `监听端口：${st.ports.join(' / ')}<br>` +
+    `试运行：<b>${st.dryRun ? '开启' : '关闭'}</b>`;
+  $('printer').innerHTML = '<option value="">（Windows 默认打印机）</option>' +
+    printers.map(n => `<option ${n === cf.config.printer ? 'selected' : ''}>${n}</option>`).join('');
+  $('scale').value = cf.config.scale;
+  $('dryRun').checked = !!cf.config.dryRun;
+}
+
+$('save').onclick = async () => {
+  const r = await fetch('/api/config', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ printer: $('printer').value, scale: Number($('scale').value), dryRun: $('dryRun').checked }),
+  }).then(r => r.json());
+  msg(r.ok ? '配置已保存' : '保存失败：' + r.message, !r.ok);
+};
+$('refresh').onclick = async () => { await fetch('/api/printers?force=1'); await load(); msg('打印机列表已刷新'); };
+$('test').onclick = () => {
+  const L = getLodop();
+  L.PRINT_INIT('webprint-clone 静默打印测试');
+  L.SET_PRINT_PAGESIZE(2, 0, 0, 'A4');
+  L.ADD_PRINT_TEXT(60, 60, 500, 40, '网页静默打印测试');
+  L.SET_PRINT_STYLEA(1, 'FontSize', 20);
+  L.SET_PRINT_STYLEA(1, 'Bold', 1);
+  L.ADD_PRINT_TEXT(120, 60, 600, 30, '如果你看到这一页，说明本地服务与打印链路已经打通。');
+  L.ADD_PRINT_LINE(170, 60, 170, 660, 0, 2);
+  L.ADD_PRINT_BARCODE(210, 60, 320, 90, '128Auto', 'WEBPRINT-DEMO-001');
+  L.ADD_PRINT_TEXT(330, 60, 400, 30, '时间：' + new Date().toLocaleString('zh-CN'));
+  L.PRINT((ok, data) => msg(ok ? '已提交：' + (data && data.message || '') : '失败：' + (data && data.message), !ok));
+  msg('已提交打印任务…');
+};
+load();
+</script>
+</body>
+</html>

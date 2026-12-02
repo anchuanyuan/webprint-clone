@@ -1,0 +1,23 @@
+{
+  "name": "webprint-clone",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local web silent-print service with a Lodop-style browser SDK (Windows)",
+  "main": "src/server.js",
+  "scripts": {
+    "setup": "powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1",
+    "start": "node src/server.js",
+    "dev": "node src/server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "postject": "^1.0.0-alpha.6"
+  }
+}

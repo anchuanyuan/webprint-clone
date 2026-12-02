@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>选择打印机 · webprint-clone</title>
+<style>
+  body{font-family:system-ui,"Microsoft YaHei",sans-serif;margin:0;padding:22px;background:#f5f7fa;color:#1f2937}
+  h1{font-size:17px;margin:0 0 14px}
+  .item{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e5e7eb;
+        border-radius:8px;padding:12px 14px;margin-bottom:8px;font-size:13px}
+  button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:7px 13px;cursor:pointer;font-size:12px}
+  #msg{font-size:13px;color:#059669;margin-top:12px}
+</style>
+</head>
+<body>
+<h1>选择打印机并静默打印</h1>
+<div id="list">加载中…</div>
+<div id="msg"></div>
+<script>
+const id = new URLSearchParams(location.search).get('id');
+const $ = (s) => document.getElementById(s);
+
+(async () => {
+  const ps = (await fetch('/api/printers').then(r => r.json())).printers || [];
+  $('list').innerHTML = ps.length ? ps.map((n, i) =>
+    `<div class="item"><span>${n}</span><button data-name="${n.replace(/"/g, '&quot;')}">打印</button></div>`
+  ).join('') : '没有找到打印机';
+  $('list').querySelectorAll('button').forEach(b => {
+    b.onclick = async () => {
+      const e = await fetch('/api/jobs/' + encodeURIComponent(id)).then(r => r.json());
+      if (!e.ok) return $('msg').textContent = '任务不存在';
+      e.job.printer = e.job.printer || {};
+      e.job.printer.name = b.dataset.name;
+      $('msg').textContent = '提交中…';
+      const r = await fetch('/api/print', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(e.job),
+      }).then(r => r.json());
+      $('msg').textContent = r.ok ? '已提交：' + r.message : '失败：' + r.message;
+    };
+  });
+})();
+</script>
+</body>
+</html>

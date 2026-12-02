@@ -1,0 +1,475 @@
+{
+  "format": "dsh-drawai",
+  "schemaVersion": 1,
+  "id": "8f156dd4-4d96-4392-ab98-d44e274a2272",
+  "pages": [
+    {
+      "id": "c499e6e9-1903-4cd1-bcfc-cf7632fdd2e4",
+      "name": "第 1 页",
+      "doc": {
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "① 浏览器层：页面 → SDK → 任务 JSON",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 760,
+            "h": 30,
+            "x": 40,
+            "y": 30
+          },
+          {
+            "id": "n2",
+            "label": "业务页面\ndemo/*.html\n<script src=\"http://HOST/CLodopFuncs.js\">\n或 <script src=\"/CLodopFuncs.js\">",
+            "style": "rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+            "w": 270,
+            "h": 110,
+            "x": 40,
+            "y": 80
+          },
+          {
+            "id": "n3",
+            "label": "CLodopFuncs.js（浏览器 SDK）\nwindow.getCLodop() / getLodop()\n单例 LODOP 对象\n内部状态: items / style / paper / printer / modes",
+            "style": "rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;",
+            "w": 300,
+            "h": 110,
+            "x": 360,
+            "y": 80
+          },
+          {
+            "id": "n4",
+            "label": "API 分组（常用）\n任务: PRINT_INIT / PRINT_INITA / CLEAR\n样式: SET_PRINT_STYLE / SET_PRINT_STYLEA\n内容: ADD_PRINT_TEXT / HTM / TABLE / RECT / LINE / IMAGE / BARCODE\n纸张: SET_PRINT_PAGESIZE(orient, 0.1mm宽, 0.1mm高, name)\n打印: SET_PRINTER_INDEX(A) / SET_PRINT_COPIES / SET_PRINT_MODE\n输出: PRINT / PRINTA / PREVIEW / PRINT_SETUP / PRINT_VIEW\n查询: GET_PREVIEW / GET_PRINT_MODE / GET_PRINT_STYLEA",
+            "style": "rounded=1;fontSize=11;",
+            "w": 520,
+            "h": 150,
+            "x": 710,
+            "y": 70
+          },
+          {
+            "id": "n5",
+            "label": "任务 JSON\n{ v, id, name, createdAt,\n  paper:{orient,width,height,name},\n  printer:{index,name,copies},\n  modes:{}, items:[] }",
+            "style": "rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;",
+            "w": 300,
+            "h": 110,
+            "x": 1280,
+            "y": 80
+          },
+          {
+            "id": "n6",
+            "label": "发现与引导：① <script src=/CLodopFuncs.js> HTTP 加载 SDK；② 原版兼容 ws://localhost:8000/CLodopfuncs.js（WS 连接直接下发 SDK 源码，浏览器 eval 后得到 getCLodop）；③ SDK 依次探测自身 script origin → 8000 → 18000，记录 ACTIVE_HOST。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1540,
+            "h": 60,
+            "x": 40,
+            "y": 210
+          },
+          {
+            "id": "n7",
+            "label": "② 本地服务层：webprint-clone.exe（Node SEA 单文件）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 800,
+            "h": 30,
+            "x": 60,
+            "y": 320
+          },
+          {
+            "id": "n8",
+            "label": "HTTP / WS Server\n127.0.0.1 : 8000 / 18000\nCORS: * ，仅监听回环地址",
+            "style": "rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+            "w": 270,
+            "h": 90,
+            "x": 40,
+            "y": 350
+          },
+          {
+            "id": "n9",
+            "label": "REST / WS 路由\nGET /CLodopFuncs.js、/api/status、/api/printers、/api/config、/api/select-printer、/api/jobs/:id\nPOST /api/print、/api/preview、/api/config\nGET /preview/:id.html、/preview.html、/picker.html、/demo/*\nWS upgrade /CLodopfuncs.js → 推送 SDK 源码",
+            "style": "rounded=1;fontSize=11;",
+            "w": 500,
+            "h": 130,
+            "x": 360,
+            "y": 340
+          },
+          {
+            "id": "n10",
+            "label": "打印机发现（本地协议，非网络发现）\nWindows 打印子系统 Spooler\nPowerShell: Get-Printer → 名称列表\n缓存 10s；优先级 任务 > 配置 > 系统默认",
+            "style": "rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;",
+            "w": 300,
+            "h": 110,
+            "x": 920,
+            "y": 340
+          },
+          {
+            "id": "n11",
+            "label": "PRINTA 选打印机\nGET /api/select-printer\n→ SilentPrint.exe --select-printer\n→ Win32 PrintDialog / PrintDlgW\n返回 printer / copies / landscape",
+            "style": "rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;",
+            "w": 300,
+            "h": 110,
+            "x": 1280,
+            "y": 340
+          },
+          {
+            "id": "n12",
+            "label": "config.json\nport / fallbackPort、chromePath、printer、\nscale、fit、dryRun、printToFile、jobTimeoutMs",
+            "style": "rounded=1;fillColor=#f5f5f5;strokeColor=#666666;",
+            "w": 300,
+            "h": 90,
+            "x": 920,
+            "y": 485
+          },
+          {
+            "id": "n13",
+            "label": "③ 渲染层：任务 → 绝对定位 HTML → Chrome 位图",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 800,
+            "h": 30,
+            "x": 40,
+            "y": 605
+          },
+          {
+            "id": "n14",
+            "label": "renderer.buildHtml()\n纸张: A4/A3/A5/B4/B5/Letter/Legal\n自定义 1/10mm → px（96dpi）\norient 1=横向 2=纵向 3=纸高自适应\nitem → position:absolute div / SVG\n% 尺寸按纸张宽高换算",
+            "style": "rounded=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+            "w": 310,
+            "h": 130,
+            "x": 40,
+            "y": 650
+          },
+          {
+            "id": "n15",
+            "label": "headless Chrome / Edge\n--headless=new --screenshot\n--window-size=W,contentH\n--force-device-scale-factor=2\n--virtual-time-budget=2500\n独立 --user-data-dir",
+            "style": "rounded=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;",
+            "w": 300,
+            "h": 130,
+            "x": 410,
+            "y": 650
+          },
+          {
+            "id": "n16",
+            "label": "产物\ntmp/jobs/<id>/job.png（高图）\ntmp/preview/<id>.html（预览）\npages = ceil(contentH / pageH)",
+            "style": "rounded=1;fontSize=11;fillColor=#ffe6cc;strokeColor=#d79b00;",
+            "w": 300,
+            "h": 130,
+            "x": 770,
+            "y": 650
+          },
+          {
+            "id": "n17",
+            "label": "预览页 /preview.html?id=\niframe → /preview/<id>.html\n按钮「静默打印」→ POST /api/print",
+            "style": "rounded=1;",
+            "w": 300,
+            "h": 130,
+            "x": 1130,
+            "y": 650
+          },
+          {
+            "id": "n18",
+            "label": "④ 打印层：GDI 静默进纸",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 600,
+            "h": 30,
+            "x": 40,
+            "y": 825
+          },
+          {
+            "id": "n19",
+            "label": "printer.js\n优先级: 任务 printer > config > 默认\n拼装 SilentPrint.exe 参数\n--page-w/--page-h/--scale/--fit/--copies/--printer\ndryRun → --dry-run <dir>",
+            "style": "rounded=1;fontSize=11;fillColor=#dae8fc;strokeColor=#6c8ebf;",
+            "w": 340,
+            "h": 130,
+            "x": 40,
+            "y": 870
+          },
+          {
+            "id": "n20",
+            "label": "SilentPrint.exe（C# / .NET Framework）\nSystem.Drawing.Printing.PrintDocument\nStandardPrintController（无进度框）\nPrintPage: 按 pageH*scale 切分高图\nDrawImage: contain / stretch / natural\nPaperSize / Landscape / Margins / Copies\n--print-to-file → 静默输出 PDF",
+            "style": "rounded=1;fontSize=11;fillColor=#d5e8d4;strokeColor=#82b366;",
+            "w": 390,
+            "h": 150,
+            "x": 440,
+            "y": 860
+          },
+          {
+            "id": "n21",
+            "label": "Windows Spooler\n后台打印队列\n按页提交 GDI 绘制命令",
+            "style": "rounded=1;fillColor=#e1d5e7;strokeColor=#9673a6;",
+            "w": 260,
+            "h": 110,
+            "x": 900,
+            "y": 875
+          },
+          {
+            "id": "n22",
+            "label": "输出\n① 物理打印机（如 KONICA）\n② Microsoft Print to PDF / WPS PDF\n③ dryRun: output/<id>/page-N.png",
+            "style": "rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;",
+            "w": 340,
+            "h": 130,
+            "x": 1230,
+            "y": 860
+          },
+          {
+            "id": "n23",
+            "label": "⑤ 原软件对照（静态分析）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 600,
+            "h": 30,
+            "x": 40,
+            "y": 1050
+          },
+          {
+            "id": "n24",
+            "label": "CLodop_Setup_for_Win32NT.exe\nInno Setup 5.1.x 安装包\n解压到 Program Files (x86)\\MountTaiSoftware\\CLodop32",
+            "style": "rounded=1;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;",
+            "w": 340,
+            "h": 110,
+            "x": 40,
+            "y": 1100
+          },
+          {
+            "id": "n25",
+            "label": "CLodopPrint32.exe（Delphi / VCL）\n明文内嵌 CLodopfuncs.js（约 96KB）\n替换 <#URL>/<#PRINTERS> 占位符后下发\nTHttpWebSocketServerUnit",
+            "style": "rounded=1;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;",
+            "w": 390,
+            "h": 110,
+            "x": 440,
+            "y": 1100
+          },
+          {
+            "id": "n26",
+            "label": "原生打印 / 发现\nVcl.Printers 枚举打印机\nPrintDlgW / SelectPrinter 选打印机\nTPrinterCapabilities",
+            "style": "rounded=1;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;",
+            "w": 320,
+            "h": 110,
+            "x": 900,
+            "y": 1100
+          },
+          {
+            "id": "n27",
+            "label": "协议与端口\nHTTP 8000 / 18000，HTTPS 8443\nWS: ws://localhost:8000/CLodopfuncs.js\n浏览器 eval(SDK) → getCLodop",
+            "style": "rounded=1;fontSize=11;fillColor=#f5f5f5;strokeColor=#666666;",
+            "w": 290,
+            "h": 110,
+            "x": 1290,
+            "y": 1100
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "from": "n2",
+            "to": "n3",
+            "label": "加载 SDK",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e2",
+            "from": "n3",
+            "to": "n5",
+            "label": "构造任务",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e3",
+            "from": "n5",
+            "to": "n8",
+            "label": "POST /api/print (JSON)",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;",
+            "points": [
+              {
+                "x": 1240,
+                "y": 280
+              },
+              {
+                "x": 180,
+                "y": 280
+              }
+            ]
+          },
+          {
+            "id": "e4",
+            "from": "n8",
+            "to": "n9",
+            "label": "分发",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e5",
+            "from": "n9",
+            "to": "n10",
+            "label": "GET /api/printers",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e6",
+            "from": "n9",
+            "to": "n11",
+            "label": "GET /api/select-printer",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e7",
+            "from": "n11",
+            "to": "n19",
+            "label": "选中打印机写回任务",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;",
+            "points": [
+              {
+                "x": 1430,
+                "y": 535
+              },
+              {
+                "x": 210,
+                "y": 535
+              }
+            ]
+          },
+          {
+            "id": "e8",
+            "from": "n12",
+            "to": "n8",
+            "label": "配置",
+            "style": "rounded=1;html=1;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e9",
+            "from": "n12",
+            "to": "n19",
+            "label": "默认打印机",
+            "style": "rounded=1;html=1;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e10",
+            "from": "n9",
+            "to": "n14",
+            "label": "renderJob(job)",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e11",
+            "from": "n14",
+            "to": "n15",
+            "label": "job.html",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e12",
+            "from": "n15",
+            "to": "n16",
+            "label": "截图",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e13",
+            "from": "n16",
+            "to": "n19",
+            "label": "imagePath / pages",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;",
+            "points": [
+              {
+                "x": 920,
+                "y": 815
+              },
+              {
+                "x": 210,
+                "y": 815
+              }
+            ]
+          },
+          {
+            "id": "e14",
+            "from": "n16",
+            "to": "n17",
+            "label": "预览 HTML",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e15",
+            "from": "n17",
+            "to": "n8",
+            "label": "静默打印按钮",
+            "style": "rounded=1;html=1;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;",
+            "points": [
+              {
+                "x": 1280,
+                "y": 810
+              },
+              {
+                "x": 180,
+                "y": 440
+              }
+            ]
+          },
+          {
+            "id": "e16",
+            "from": "n19",
+            "to": "n20",
+            "label": "spawn 参数",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e17",
+            "from": "n20",
+            "to": "n21",
+            "label": "GDI 绘制",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e18",
+            "from": "n21",
+            "to": "n22",
+            "label": "输出",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e19",
+            "from": "n24",
+            "to": "n25",
+            "label": "安装解压",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e20",
+            "from": "n25",
+            "to": "n26",
+            "label": "Vcl.Printers / PrintDlgW",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e21",
+            "from": "n25",
+            "to": "n27",
+            "label": "内嵌 SDK 下发",
+            "style": "rounded=1;html=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e22",
+            "from": "n27",
+            "to": "n3",
+            "label": "对照：WS 引导",
+            "style": "rounded=1;html=1;strokeColor=blue;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;endArrow=classic;drawaiRoutingMode=manual;",
+            "points": [
+              {
+                "x": 1600,
+                "y": 1000
+              },
+              {
+                "x": 500,
+                "y": 190
+              }
+            ]
+          }
+        ],
+        "version": 2,
+        "meta": {
+          "pinned": true,
+          "pageIndex": 0,
+          "pageCount": 1,
+          "pageNames": [
+            "第 1 页"
+          ]
+        },
+        "labels": [],
+        "layers": []
+      }
+    }
+  ]
+}

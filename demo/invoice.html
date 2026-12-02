@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>A4 单据 · webprint-clone</title>
+<script src="/CLodopFuncs.js"></script>
+<style>
+ body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:900px;margin:30px auto;padding:0 20px;color:#1f2937}
+ button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:9px 15px;cursor:pointer;margin-right:8px}
+ button.g{background:#6b7280}
+ #msg{color:#059669;font-size:13px}
+</style>
+</head>
+<body>
+<h2>A4 单据：边框套打 + 表格 + 条码</h2>
+<p>
+  <button onclick="doPrint()">静默打印</button>
+  <button class="g" onclick="doPreview()">预览</button>
+  <span id="msg"></span>
+</p>
+<script>
+function build() {
+  var L = getLodop();
+  L.PRINT_INIT('入库单 · webprint-clone');
+  L.SET_PRINT_PAGESIZE(2, 0, 0, 'A4');
+  L.ADD_PRINT_RECT(30, 30, 734, 420, 0, 2);
+  L.ADD_PRINT_RECT(30, 30, 734, 60, 0, 1);
+  L.ADD_PRINT_LINE(200, 30, 200, 764, 0, 1);
+  L.SET_PRINT_STYLE('Alignment', 1);
+  L.SET_PRINT_STYLE('FontSize', 20);
+  L.SET_PRINT_STYLE('Bold', 1);
+  L.ADD_PRINT_TEXT(45, 30, 734, 40, '物 料 入 库 单');
+  L.SET_PRINT_STYLE('Bold', 0);
+  L.SET_PRINT_STYLE('FontSize', 10);
+  L.SET_PRINT_STYLE('Alignment', 0);
+  L.ADD_PRINT_TEXT(105, 55, 300, 24, '单号：RK-' + Date.now().toString().slice(-8));
+  L.ADD_PRINT_TEXT(105, 450, 280, 24, '日期：' + new Date().toLocaleDateString('zh-CN'));
+  L.ADD_PRINT_TEXT(145, 55, 300, 24, '仓库：一号库');
+  L.ADD_PRINT_TEXT(145, 450, 280, 24, '经办人：张三');
+
+  var table = '<style>table{border-collapse:collapse;width:100%;font-size:12px}' +
+    'td,th{border:1px solid #333;padding:8px 10px}</style>' +
+    '<table><tr><th>物料编码</th><th>名称</th><th>规格</th><th>数量</th><th>备注</th></tr>' +
+    '<tr><td>M001</td><td>复印纸</td><td>A4 70g</td><td>20 箱</td><td></td></tr>' +
+    '<tr><td>M002</td><td>碳粉盒</td><td>通用</td><td>8 个</td><td></td></tr>' +
+    '<tr><td>M003</td><td>装订夹</td><td>12mm</td><td>50 盒</td><td></td></tr>' +
+    '<tr><td>M004</td><td>标签纸</td><td>100×80</td><td>30 卷</td><td></td></tr></table>';
+  L.ADD_PRINT_HTM(215, 50, 694, 180, table);
+
+  L.ADD_PRINT_TEXT(410, 55, 250, 24, '制单人：____________');
+  L.ADD_PRINT_TEXT(410, 300, 250, 24, '审核人：____________');
+  L.ADD_PRINT_BARCODE(400, 520, 210, 48, '128Auto', 'RK-' + Date.now().toString().slice(-8));
+  return L;
+}
+function doPrint() {
+  document.getElementById('msg').textContent = '提交中…';
+  build().PRINT(function (ok, d) { document.getElementById('msg').textContent = ok ? '已提交：' + d.message : '失败：' + d.message; });
+}
+function doPreview() { build().PREVIEW(); }
+</script>
+</body>
+</html>

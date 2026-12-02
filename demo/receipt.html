@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>80mm 小票 · webprint-clone</title>
+<script src="/CLodopFuncs.js"></script>
+<style>
+ body{font-family:system-ui,"Microsoft YaHei",sans-serif;max-width:720px;margin:30px auto;padding:0 20px;color:#1f2937}
+ button{background:#2563eb;color:#fff;border:0;border-radius:6px;padding:9px 15px;cursor:pointer;margin-right:8px}
+ button.g{background:#6b7280}
+ .tip{background:#fff7ed;border:1px solid #fed7aa;padding:12px;border-radius:8px;font-size:13px}
+ #msg{color:#059669;font-size:13px}
+</style>
+</head>
+<body>
+<h2>80mm POS 小票（纸高按内容自适应）</h2>
+<p class="tip">使用 <code>SET_PRINT_PAGESIZE(3, 800, 0, "")</code>：3 = 纵向且纸高按内容；800 = 纸宽 80.0mm。</p>
+<p>
+  <button onclick="doPrint()">静默打印小票</button>
+  <button class="g" onclick="doPreview()">预览</button>
+  <span id="msg"></span>
+</p>
+<script>
+function build() {
+  var L = getLodop();
+  L.PRINT_INIT('小票 · webprint-clone');
+  L.SET_PRINT_PAGESIZE(3, 800, 0, '');
+  L.SET_PRINT_STYLE('FontName', 'Consolas');
+  L.SET_PRINT_STYLE('FontSize', 10);
+  L.SET_PRINT_STYLE('Alignment', 1);
+  L.ADD_PRINT_TEXT(10, 10, 280, 34, '优 惠 超 市');
+  L.SET_PRINT_STYLEA(1, 'FontSize', 18);
+  L.SET_PRINT_STYLEA(1, 'Bold', 1);
+  L.ADD_PRINT_TEXT(50, 10, 280, 20, '地址：示例路 1 号　电话：12345678');
+  L.ADD_PRINT_LINE(78, 5, 78, 285, 0, 1);
+  L.SET_PRINT_STYLE('Alignment', 0);
+  L.ADD_PRINT_TEXT(88, 8, 180, 20, '单号：' + new Date().getTime().toString().slice(-10));
+  L.ADD_PRINT_TEXT(108, 8, 180, 20, '日期：' + new Date().toLocaleString('zh-CN'));
+  L.ADD_PRINT_LINE(134, 5, 134, 285, 0, 1);
+  L.ADD_PRINT_TEXT(142, 8, 150, 20, '品名');
+  L.ADD_PRINT_TEXT(142, 160, 55, 20, '数量');
+  L.ADD_PRINT_TEXT(142, 218, 65, 20, '金额');
+  var y = 166;
+  [['矿泉水', '2', '4.00'], ['面包', '1', '8.50'], ['复印纸', '1', '22.00'], ['电池', '4', '12.00']].forEach(function (r) {
+    L.ADD_PRINT_TEXT(y, 8, 150, 20, r[0]);
+    L.ADD_PRINT_TEXT(y, 160, 55, 20, r[1]);
+    L.ADD_PRINT_TEXT(y, 218, 65, 20, r[2]);
+    y += 22;
+  });
+  L.ADD_PRINT_LINE(y + 2, 5, y + 2, 285, 0, 1);
+  L.SET_PRINT_STYLE('Alignment', 2);
+  L.ADD_PRINT_TEXT(y + 10, 8, 275, 24, '合计：￥46.50');
+  L.SET_PRINT_STYLE('Alignment', 1);
+  L.ADD_PRINT_BARCODE(y + 44, 35, 220, 70, '128Auto', 'POS-' + Date.now());
+  L.ADD_PRINT_TEXT(y + 122, 8, 275, 20, '谢谢惠顾，欢迎下次光临');
+  return L;
+}
+function doPrint() {
+  document.getElementById('msg').textContent = '提交中…';
+  build().PRINT(function (ok, d) { document.getElementById('msg').textContent = ok ? '已提交：' + d.message : '失败：' + d.message; });
+}
+function doPreview() { build().PREVIEW(); }
+</script>
+</body>
+</html>

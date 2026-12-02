@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local print spool / generated output
+tmp/
+output/
+*.log
+config.json
+
+# Compiled native helper (built by setup.ps1 / first run)
+bin/*.exe
+bin/*.pdb
+
+# Meow-memory local database (never commit)
+.dsh-meow/
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
